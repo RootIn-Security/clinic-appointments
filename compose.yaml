@@ -1,0 +1,13 @@
+# Local PostgreSQL only. The app runs with `npm start`.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: clinic
+      POSTGRES_DB: clinic
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "clinic"]
+      interval: 2s
+      retries: 20
