@@ -1,7 +1,7 @@
 # Runs the clinic app on the RootIn AWS Golden Path.
 module "app" {
-  # Pinned to one commit, so the platform changes only when you choose.
-  source = "git::https://github.com/RootIn-Security/rootin-aws-golden-path.git//modules/app?ref=d91aba35f698a90144c4c2dd9430cb1cd81c4821"
+  # Pinned to one release, so the platform changes only when you choose.
+  source = "git::https://github.com/RootIn-Security/rootin-aws-golden-path.git//modules/app?ref=v0.2.0"
 
   name     = "clinic-appointments"
   profile  = var.profile
