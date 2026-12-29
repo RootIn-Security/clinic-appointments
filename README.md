@@ -41,6 +41,8 @@ Run `node src/migrate.ts` before each release that changes the database (the con
 
 [`infra/`](infra/main.tf) describes this app to the golden path. You need Terraform 1.11 or later, the AWS CLI signed in, and an AWS account where the golden path's [bootstrap](https://github.com/RootIn-Security/rootin-aws-golden-path#try-it) has run with a `clinic-appointments` container repository. **This creates billable resources.**
 
+Normally GitHub does it: merging to `main` builds and signs an image, and the **Deploy dev** workflow deploys it, rolls back to an older digest, or removes everything. Images pushed by hand are refused there. To deploy from your computer instead:
+
 1. Build the image and push it to that repository.
 2. In `infra`, copy `backend.hcl.example` to `backend.hcl` and `terraform.tfvars.example` to `terraform.tfvars`, and fill them in.
 3. Deploy:
