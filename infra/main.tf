@@ -32,7 +32,7 @@ ephemeral "aws_secretsmanager_random_password" "app" {
 resource "aws_secretsmanager_secret" "app" {
   for_each = local.secrets
 
-  name_prefix             = "clinic-appointments/${each.key}-"
+  name_prefix             = "clinic-appointments-${var.profile}/${each.key}-"
   description             = each.value
   recovery_window_in_days = var.profile == "dev" ? 0 : 7
 }
