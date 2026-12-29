@@ -155,15 +155,17 @@ export async function buildApp({ pool, sessionSecret, timeZone, logger = false }
     if (!staff) return reply.redirect("/login", 303);
     if (!UUID.test(request.params.id)) return notFound(reply);
     const { decision, time = "" } = request.body ?? {};
+    const note = String(request.body?.note ?? "").trim();
     if (decision !== "confirmed" && decision !== "declined") return page(reply, 400, await listPage("pending", "Choose confirm or decline."));
     if (decision === "confirmed" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
       return page(reply, 400, await listPage("pending", "Enter a time to confirm."));
     }
+    if (note.length > 300) return page(reply, 400, await listPage("pending", "Keep the note under 300 characters."));
     // Only a pending request can change, so two people deciding at once can't overwrite each other.
     const { rowCount } = await pool.query(
-      `UPDATE appointments SET status = $2, scheduled_time = $3, decided_by = $4, decided_at = now()
+      `UPDATE appointments SET status = $2, scheduled_time = $3, decided_by = $4, decided_at = now(), staff_note = $5
        WHERE id = $1 AND status = 'pending'`,
-      [request.params.id, decision, decision === "confirmed" ? time : null, staff],
+      [request.params.id, decision, decision === "confirmed" ? time : null, staff, note || null],
     );
     if (!rowCount) return page(reply, 409, await listPage("pending", "Someone already answered that request."));
     return reply.redirect("/staff", 303);
