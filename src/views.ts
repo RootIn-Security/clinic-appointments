@@ -31,6 +31,7 @@ export type Appointment = {
   preferred_part: string;
   status: "pending" | "confirmed" | "declined";
   scheduled_time: string | null;
+  staff_note: string | null;
 };
 
 const day = (date: string) =>
@@ -93,6 +94,7 @@ export function statusPage(a: Appointment) {
   return page("Your appointment", html`
 <p><span class="status ${a.status}">${a.status}</span></p>
 <p>${message}</p>
+${a.staff_note && html`<p class="note"><strong>Note from the clinic:</strong> ${a.staff_note}</p>`}
 <dl>
 <dt>Visit</dt><dd>${a.visit_type}</dd>
 <dt>Requested</dt><dd>${day(a.preferred_date)}, ${a.preferred_part}</dd>
@@ -120,9 +122,10 @@ ${appointments.length === 0 && html`<p>No ${status} requests.</p>`}
 <ul class="requests">${appointments.map((a) => html`
 <li>
 <div><strong>${a.patient_name}</strong><br><span class="hint">${a.patient_email}</span></div>
-<div>${a.visit_type}<br>${day(a.preferred_date)}, ${a.scheduled_time ? clock(a.scheduled_time) : a.preferred_part}</div>
+<div>${a.visit_type}<br>${day(a.preferred_date)}, ${a.scheduled_time ? clock(a.scheduled_time) : a.preferred_part}${a.staff_note && html`<br><span class="hint">Note: ${a.staff_note}</span>`}</div>
 ${status === "pending" && html`<form method="post" action="/staff/appointments/${a.id}">
 <label>Time <input name="time" type="time" value="${a.preferred_part === "morning" ? "09:00" : "14:00"}"></label>
+<label class="wide">Note to patient (optional) <input name="note" maxlength="300"></label>
 <button name="decision" value="confirmed">Confirm</button>
 <button name="decision" value="declined" class="secondary" formnovalidate>Decline</button>
 </form>`}
@@ -150,6 +153,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
 .error { padding: .7rem 1rem; background: #fde8e6; border: 1px solid #b3261e; border-radius: 6px; max-width: 26rem; }
 .hint { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.note { max-width: 26rem; padding: .7rem 1rem; background: #e3efed; border-radius: 6px; overflow-wrap: anywhere; }
 .status { padding: .2rem .7rem; border-radius: 6px; font-weight: 600; text-transform: capitalize; background: #fff1c9; }
 .status.confirmed { background: #d3efdc; }
 .status.declined { background: #e6e9e8; }
@@ -159,7 +163,8 @@ nav { display: flex; gap: 1.25rem; margin-bottom: 1rem; }
 nav a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; border-bottom: 3px solid var(--accent); }
 .requests { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .requests li { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-.requests form { display: flex; gap: .5rem; align-items: end; }
+.requests form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; max-width: 20rem; }
+.requests .wide { flex-basis: 100%; order: -1; }
 .requests label { font-size: .875rem; }
-@media (max-width: 44rem) { .requests li { grid-template-columns: 1fr; gap: .5rem; } .requests form { flex-wrap: wrap; } }
+@media (max-width: 44rem) { .requests li { grid-template-columns: 1fr; gap: .5rem; } }
 `;

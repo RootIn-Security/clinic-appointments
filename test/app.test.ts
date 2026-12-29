@@ -84,6 +84,16 @@ test("staff can decline without a time", async () => {
   assert.match((await app.inject(link)).body, /can&#39;t offer this date|can't offer this date/);
 });
 
+test("staff can leave a note, which the patient sees escaped", async () => {
+  const link = await book();
+  const cookies = await signIn();
+  const decide = (note: string) =>
+    app.inject({ method: "POST", url: `/staff${link}`, cookies, ...form({ decision: "confirmed", time: "09:30", note }) });
+  assert.equal((await decide("x".repeat(301))).statusCode, 400);
+  assert.equal((await decide("Arrive <b>early</b>")).statusCode, 303);
+  assert.match((await app.inject(link)).body, /Arrive &lt;b&gt;early/);
+});
+
 test("bad requests are refused and keep what was typed", async () => {
   for (const bad of [{ name: "" }, { email: "nope" }, { visit_type: "Surgery" }, { date: inDays(-1) }, { date: inDays(120) }, { date: "2026-02-31" }, { part: "night" }]) {
     const response = await app.inject({ method: "POST", url: "/appointments", ...form({ ...valid(), ...bad }) });
