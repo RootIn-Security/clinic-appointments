@@ -15,7 +15,5 @@ jobs:
     with:
       app: clinic-appointments
       aws-region: ${{ vars.AWS_REGION }}
-      # Publishes this repository's name, workflow and commit in the Sigstore log, for good.
-      allow-public-signature: true
     secrets:
       aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}

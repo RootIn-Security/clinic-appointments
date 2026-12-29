@@ -70,3 +70,7 @@ The tests use a separate `clinic_test` database, which they create in the same l
 - No email is sent. Patients check their status page, and anyone with its address can see it.
 - Staff accounts can't be added or changed in the app, and signing out doesn't cancel a copied login cookie, which lasts 8 hours.
 - Limits on login attempts and requests are counted by each copy of the app separately.
+
+## License
+
+[Apache 2.0](LICENSE)
