@@ -37,6 +37,23 @@ Open http://localhost:8080 to request an appointment. Staff sign in at http://lo
 
 Run `node src/migrate.ts` before each release that changes the database (the container image has it too). It applies new files from `migrations/` in order, and is safe to run twice. Where you can't run a command before a release, set `MIGRATE_ON_START=true`. During a release the old version keeps running against the updated database, so a migration must not break it: add columns first, remove them in a later release.
 
+## Deploy to AWS
+
+[`infra/`](infra/main.tf) describes this app to the golden path. You need Terraform 1.11 or later, the AWS CLI signed in, and an AWS account where the golden path's [bootstrap](https://github.com/RootIn-Security/rootin-aws-golden-path#try-it) has run with a `clinic-appointments` container repository. **This creates billable resources.**
+
+1. Build the image and push it to that repository.
+2. In `infra`, copy `backend.hcl.example` to `backend.hcl` and `terraform.tfvars.example` to `terraform.tfvars`, and fill them in.
+3. Deploy:
+
+   ```
+   terraform -chdir=infra init "-backend-config=backend.hcl"
+   terraform -chdir=infra apply
+   ```
+
+AWS generates the session secret and the first staff password. Read the password from Secrets Manager, under the name in the `staff_password_secret` output.
+
+`terraform -chdir=infra destroy` removes a `dev` environment, including its data.
+
 ## Test
 
 ```
