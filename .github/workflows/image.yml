@@ -1,0 +1,21 @@
+name: Image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  image:
+    uses: RootIn-Security/rootin-aws-golden-path/.github/workflows/app-image.yml@8710e9fd5de1e7c9a1d0e12dd84e03f60b19cfa6
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      app: clinic-appointments
+      aws-region: ${{ vars.AWS_REGION }}
+      # Publishes this repository's name, workflow and commit in the Sigstore log, for good.
+      allow-public-signature: true
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}
