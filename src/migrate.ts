@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import type pg from "pg";
-import { databaseUrl } from "./config.ts";
+import { database } from "./config.ts";
 import { createPool } from "./db.ts";
 import { hashPassword } from "./passwords.ts";
 
@@ -44,15 +44,20 @@ export async function createFirstStaff(pool: pg.Pool, email: string, password: s
   return rowCount === 1;
 }
 
+/** Brings the database up to date, and creates the first staff account if its details are set. */
+export async function prepareDatabase(pool: pg.Pool, log: (message: string) => void): Promise<void> {
+  const applied = await migrate(pool);
+  log(applied.length ? `Applied: ${applied.join(", ")}` : "Database is up to date");
+  const { STAFF_EMAIL, STAFF_PASSWORD } = process.env;
+  if (STAFF_EMAIL && STAFF_PASSWORD && (await createFirstStaff(pool, STAFF_EMAIL, STAFF_PASSWORD))) {
+    log("Created the first staff account");
+  }
+}
+
 if (import.meta.main) {
-  const pool = createPool(databaseUrl());
+  const pool = createPool(database());
   try {
-    const applied = await migrate(pool);
-    console.log(applied.length ? `Applied: ${applied.join(", ")}` : "Database is up to date");
-    const { STAFF_EMAIL, STAFF_PASSWORD } = process.env;
-    if (STAFF_EMAIL && STAFF_PASSWORD && (await createFirstStaff(pool, STAFF_EMAIL, STAFF_PASSWORD))) {
-      console.log("Created the first staff account");
-    }
+    await prepareDatabase(pool, console.log);
   } finally {
     await pool.end();
   }

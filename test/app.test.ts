@@ -8,7 +8,7 @@ import { createFirstStaff, migrate } from "../src/migrate.ts";
 const url = process.env.TEST_DATABASE_URL ?? "postgres://clinic:clinic@localhost:5433/clinic_test";
 if (!new URL(url).pathname.endsWith("_test")) throw new Error("TEST_DATABASE_URL must name a database ending in _test");
 
-const pool = createPool(url);
+const pool = createPool({ connectionString: url });
 const secret = "test-secret-that-is-long-enough-to-use";
 let app: Awaited<ReturnType<typeof buildApp>>;
 
@@ -34,7 +34,7 @@ before(async () => {
   const adminUrl = new URL(url);
   const name = adminUrl.pathname.slice(1);
   adminUrl.pathname = "/postgres";
-  const admin = createPool(adminUrl.href);
+  const admin = createPool({ connectionString: adminUrl.href });
   const { rowCount } = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [name]);
   if (!rowCount) await admin.query(`CREATE DATABASE "${name.replaceAll('"', '""')}"`);
   await admin.end();
