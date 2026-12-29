@@ -10,7 +10,17 @@ variable "profile" {
 }
 
 variable "image" {
-  description = "Container image to run, including its tag or digest."
+  description = "Container image to run, by digest, so what runs is exactly what was pushed."
+  type        = string
+
+  validation {
+    condition     = can(regex("@sha256:[0-9a-f]{64}$", var.image))
+    error_message = "image must end with @sha256:... and not a tag."
+  }
+}
+
+variable "permissions_boundary_arn" {
+  description = "Caps what the app's roles can ever do. The bootstrap's permissions_boundary_arn output."
   type        = string
 }
 
