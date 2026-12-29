@@ -16,13 +16,18 @@ node --env-file=.env src/migrate.ts
 node --env-file=.env src/server.ts
 ```
 
+On Windows, if PowerShell blocks `npm`, type `npm.cmd` instead.
+
 Open http://localhost:8080 to request an appointment. Staff sign in at http://localhost:8080/staff with the email and password from `.env`.
 
 ## Settings
 
 | Variable | Needed | What it is |
 |---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection address |
+| `DATABASE_URL` | Yes, or `DB_*` | PostgreSQL connection address |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Instead of `DATABASE_URL` | Always connects with TLS and checks the server's certificate |
+| `DB_CA_FILE` | No | Certificate authorities to trust with `DB_*`. Defaults to the Amazon RDS ones in the image |
+| `MIGRATE_ON_START` | No | `true` updates the database before the app starts serving |
 | `SESSION_SECRET` | Yes | Signs login cookies. At least 32 characters, and the same for every copy of the app |
 | `STAFF_EMAIL`, `STAFF_PASSWORD` | First migration only | Creates the first staff account, if there is none |
 | `PORT` | No | Default `8080` |
@@ -30,7 +35,7 @@ Open http://localhost:8080 to request an appointment. Staff sign in at http://lo
 
 `GET /healthz` returns 200 while the app is running. It doesn't check the database.
 
-Run `node src/migrate.ts` before each release that changes the database (the container image has it too). It applies new files from `migrations/` in order, and is safe to run twice.
+Run `node src/migrate.ts` before each release that changes the database (the container image has it too). It applies new files from `migrations/` in order, and is safe to run twice. Where you can't run a command before a release, set `MIGRATE_ON_START=true`. During a release the old version keeps running against the updated database, so a migration must not break it: add columns first, remove them in a later release.
 
 ## Test
 
